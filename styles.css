@@ -1,0 +1,47 @@
+#list-div {
+    float: left;
+}
+
+#button-div {
+    padding: 0.5rem;
+    justify-content: center;
+}
+
+html, body, div, canvas {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    align-items: center;
+}
+
+#parent-div {
+    display: inline-block;
+    justify-content: center;
+}
+
+canvas {
+    background-color: gold;
+}
+
+button, select, input {
+    border: none;
+    font-size: x-large;
+    padding: 10px;
+    margin: 0.3rem;
+}
+
+button:hover, select:hover, input:hover {
+    box-shadow: 1px 1px;
+}
+
+button:active {
+    box-shadow: none;
+    transform: translate(2px, 2px);
+}
+
+#sort {
+    background-color: gold;
+}
