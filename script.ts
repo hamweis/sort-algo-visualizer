@@ -3,38 +3,44 @@ import {SorterFactory} from "./sorter/SorterFactory.js";
 
 const listDiv = document.querySelector("#list-div")
 
-const generateRandomButton = document.querySelector("#generateRandom")?.addEventListener("click", () => {
+const generateRandomButton = document.querySelector("#generateRandom")?.addEventListener("click", async () => {
     unsortedArray = <number[]>createRandomArray(getLengthInput(), height)
-    drawCanvas(unsortedArray, undefined)
+    sorterFactory.resetAll()
+    await delay(5)
+    console.log("drawing new list")
+    drawCanvas(unsortedArray)
 })
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const sorterFactory = new SorterFactory()
 
-const height: number = window.innerHeight - 50
-const width: number = window.innerWidth - 50
+const height: number = window.innerHeight - 80
+const width: number = window.innerWidth - 80
 
 const sortButton = document.querySelector("#sort")?.addEventListener("click", async () => {
     const sorter = sorterFactory.getSorter(getSortAlgorithmInput())
     sorter?.setArray(unsortedArray)
     console.log(`starting array: ${sorter!.getArray()}`)
-    let unsorted = !(sorter!.isSorted())
-    while (unsorted) {
-        drawCanvas(sorter!.getArray(), sorter!.getLastIndexMoved())
+    while (!(sorter!.isSorted())) {
         await delay(5)
+        if (sorter?.getArray().length != 0) {
+            drawCanvas(sorter!.getArray(), sorter!.getLastIndexMoved())
+        }
         sorter!.nextSortStep()
-        unsorted = !(sorter!.isSorted())
     }
     console.log(`done`)
-    drawCanvas(sorter!.getArray(), undefined)
-    unsorted = false
+    if (sorter?.getArray().length != 0) {
+        console.log("drawing old list")
+        await delay(5)
+        drawCanvas(sorter!.getArray())
+    }
 })
 
 let unsortedArray: number[] = []
 const defaultArraySize = 65
 
-function drawCanvas(list: number[], lastIndexMoved: number | undefined) {
+function drawCanvas(list: number[], lastIndexMoved: number | undefined = undefined) {
     let currentCanvas = listDiv?.querySelector("canvas")
     if (currentCanvas) {
         listDiv?.removeChild(currentCanvas)
@@ -42,8 +48,8 @@ function drawCanvas(list: number[], lastIndexMoved: number | undefined) {
     currentCanvas = document.createElement("canvas")
     currentCanvas.width = width
     currentCanvas.height = height
-
-    for (let index = 0; index < list.length; index++) {
+    const length = list.length
+    for (let index = 0; index < length; index++) {
         const element = list[index]
         const context2d = currentCanvas.getContext("2d")
         if (lastIndexMoved && lastIndexMoved === index) {
@@ -51,7 +57,7 @@ function drawCanvas(list: number[], lastIndexMoved: number | undefined) {
         } else {
             context2d!.fillStyle = "blue"
         }
-        context2d!.fillRect(((width / getLengthInput()) * index), height, Math.round(width / getLengthInput()), -(element + 1))
+        context2d!.fillRect(((width / length) * index), height, Math.round(width / length), -(element + 1))
     }
     listDiv?.append(currentCanvas)
 }

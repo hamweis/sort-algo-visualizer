@@ -24,4 +24,8 @@ export class GenericSorter {
     isSorted() {
         return this.sorted;
     }
+    reset() {
+        // this.sorted = true
+        this.arrayToSort = [];
+    }
 }

@@ -15,4 +15,10 @@ export class SorterFactory {
     getSorter(sorterName: string) {
         return this.sorters.find((sorter) => sorter.getName() === sorterName)
     }
+
+    resetAll() {
+        for (const sorter of this.sorters) {
+            sorter.reset()
+        }
+    }
 }

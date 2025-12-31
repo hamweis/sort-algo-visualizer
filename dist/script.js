@@ -11,32 +11,38 @@ var _a, _b;
 import { createRandomArray } from "./util-misc/Sort.js";
 import { SorterFactory } from "./sorter/SorterFactory.js";
 const listDiv = document.querySelector("#list-div");
-const generateRandomButton = (_a = document.querySelector("#generateRandom")) === null || _a === void 0 ? void 0 : _a.addEventListener("click", () => {
+const generateRandomButton = (_a = document.querySelector("#generateRandom")) === null || _a === void 0 ? void 0 : _a.addEventListener("click", () => __awaiter(void 0, void 0, void 0, function* () {
     unsortedArray = createRandomArray(getLengthInput(), height);
-    drawCanvas(unsortedArray, undefined);
-});
+    sorterFactory.resetAll();
+    yield delay(5);
+    console.log("drawing new list");
+    drawCanvas(unsortedArray);
+}));
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const sorterFactory = new SorterFactory();
-const height = window.innerHeight - 50;
-const width = window.innerWidth - 50;
+const height = window.innerHeight - 80;
+const width = window.innerWidth - 80;
 const sortButton = (_b = document.querySelector("#sort")) === null || _b === void 0 ? void 0 : _b.addEventListener("click", () => __awaiter(void 0, void 0, void 0, function* () {
     const sorter = sorterFactory.getSorter(getSortAlgorithmInput());
     sorter === null || sorter === void 0 ? void 0 : sorter.setArray(unsortedArray);
     console.log(`starting array: ${sorter.getArray()}`);
-    let unsorted = !(sorter.isSorted());
-    while (unsorted) {
-        drawCanvas(sorter.getArray(), sorter.getLastIndexMoved());
+    while (!(sorter.isSorted())) {
         yield delay(5);
+        if ((sorter === null || sorter === void 0 ? void 0 : sorter.getArray().length) != 0) {
+            drawCanvas(sorter.getArray(), sorter.getLastIndexMoved());
+        }
         sorter.nextSortStep();
-        unsorted = !(sorter.isSorted());
     }
     console.log(`done`);
-    drawCanvas(sorter.getArray(), undefined);
-    unsorted = false;
+    if ((sorter === null || sorter === void 0 ? void 0 : sorter.getArray().length) != 0) {
+        console.log("drawing old list");
+        yield delay(5);
+        drawCanvas(sorter.getArray());
+    }
 }));
 let unsortedArray = [];
 const defaultArraySize = 65;
-function drawCanvas(list, lastIndexMoved) {
+function drawCanvas(list, lastIndexMoved = undefined) {
     let currentCanvas = listDiv === null || listDiv === void 0 ? void 0 : listDiv.querySelector("canvas");
     if (currentCanvas) {
         listDiv === null || listDiv === void 0 ? void 0 : listDiv.removeChild(currentCanvas);
@@ -44,7 +50,8 @@ function drawCanvas(list, lastIndexMoved) {
     currentCanvas = document.createElement("canvas");
     currentCanvas.width = width;
     currentCanvas.height = height;
-    for (let index = 0; index < list.length; index++) {
+    const length = list.length;
+    for (let index = 0; index < length; index++) {
         const element = list[index];
         const context2d = currentCanvas.getContext("2d");
         if (lastIndexMoved && lastIndexMoved === index) {
@@ -53,7 +60,7 @@ function drawCanvas(list, lastIndexMoved) {
         else {
             context2d.fillStyle = "blue";
         }
-        context2d.fillRect(((width / getLengthInput()) * index), height, Math.round(width / getLengthInput()), -(element + 1));
+        context2d.fillRect(((width / length) * index), height, Math.round(width / length), -(element + 1));
     }
     listDiv === null || listDiv === void 0 ? void 0 : listDiv.append(currentCanvas);
 }

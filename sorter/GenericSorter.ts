@@ -40,4 +40,9 @@ export abstract class GenericSorter<T> {
     isSorted() {
         return this.sorted
     }
+
+    reset() {
+        // this.sorted = true
+        this.arrayToSort = []
+    }
 }
